@@ -1,4 +1,4 @@
-module bookfin
+module github.com/smontalbano/bookfin
 
 go 1.26.11
 

@@ -6,7 +6,7 @@ import (
 	"os"
 	"time"
 
-	"bookfin/internal/database"
+	"github.com/smontalbano/bookfin/internal/database"
 )
 
 func main() {
