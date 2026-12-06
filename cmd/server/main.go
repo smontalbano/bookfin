@@ -6,6 +6,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/smontalbano/bookfin/internal/audiobook"
 	"github.com/smontalbano/bookfin/internal/database"
 )
 
@@ -26,6 +27,8 @@ func main() {
 		log.Fatal(err)
 	}
 	defer pool.Close()
+
+	audiobookRepo := audiobook.NewRepository(pool)
 
 	log.Println("Successfully connected to PostgresSQL!")
 }
