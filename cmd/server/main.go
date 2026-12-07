@@ -38,6 +38,8 @@ func main() {
 
 	r.Get("/api/audiobooks", audiobookHandler.GetAll)
 	r.Get("/api/audiobooks/{id}", audiobookHandler.GetByID)
+	r.Post("/api/audiobooks", audiobookHandler.Create)
+	r.Put("/api/audiobooks/{id}", audiobookHandler.Update)
 
 	srv := &http.Server{
 		Addr:         ":8080",
