@@ -9,11 +9,11 @@ import (
 )
 
 type Audiobook struct {
-	ID          int64
-	Title       string
-	Description string
-	CoverImage  *string
-	Authors     []string
+	ID          int64    `json:"id"`
+	Title       string   `json:"title"`
+	Description string   `json:"description"`
+	CoverImage  *string  `json:"cover_image"`
+	Authors     []string `json:"authors"`
 }
 
 type Repository struct {

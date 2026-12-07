@@ -3,9 +3,11 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/smontalbano/bookfin/internal/audiobook"
 	"github.com/smontalbano/bookfin/internal/database"
 )
@@ -30,20 +32,24 @@ func main() {
 
 	audiobookRepo := audiobook.NewRepository(pool)
 
-	book, err := audiobookRepo.GetByID(ctx, 1)
+	audiobookHandler := audiobook.NewHandler(audiobookRepo)
 
-	if err != nil {
-		log.Fatal(err)
+	r := chi.NewRouter()
+
+	r.Get("/api/audiobooks", audiobookHandler.GetAll)
+
+	srv := &http.Server{
+		Addr:         ":8080",
+		Handler:      r,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  120 * time.Second,
 	}
 
-	log.Println("Successfully connected to PostgresSQL!")
+	log.Println("Starting server on :8080")
 
-	log.Printf("Audiobook: %+v\n", book)
-
-	books, err := audiobookRepo.GetAll(ctx)
-
-	for _, book := range books {
-		log.Printf("Audiobook: %+v\n", book)
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatal(err)
 	}
 
 }
