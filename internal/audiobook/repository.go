@@ -257,53 +257,12 @@ func (r *Repository) Update(ctx context.Context, id int64, audiobook *Audiobook)
 			ctx,
 			`INSERT INTO audiobook_authors (audiobook_id, author_id)
 			 VALUES ($1, $2)`,
-			audiobook.ID,
-			authorID,
-		)
-		if err != nil {
-			return err
-		}
-	}
-
-	for _, authorName := range audiobook.Authors {
-		var authorID int64
-
-		err := tx.QueryRow(
-			ctx,
-			`INSERT INTO authors (name)
-         VALUES ($1)
-         ON CONFLICT (name) DO NOTHING
-         RETURNING id;`,
-			authorName,
-		).Scan(&authorID)
-
-		if err != nil {
-			if !errors.Is(err, pgx.ErrNoRows) {
-				return err
-			}
-
-			err = tx.QueryRow(
-				ctx,
-				`SELECT id FROM authors WHERE name = $1`,
-				authorName,
-			).Scan(&authorID)
-
-			if err != nil {
-				return err
-			}
-		}
-
-		_, err = tx.Exec(
-			ctx,
-			`INSERT INTO audiobook_authors (audiobook_id, author_id)
-     		 VALUES ($1, $2)`,
 			id,
 			authorID,
 		)
 		if err != nil {
 			return err
 		}
-
 	}
 
 	return tx.Commit(ctx)

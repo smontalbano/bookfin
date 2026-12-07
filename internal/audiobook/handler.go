@@ -150,7 +150,6 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Audiobook not found", http.StatusNotFound)
 			return
 		}
-
 		http.Error(w, "Unable to update audiobook", http.StatusInternalServerError)
 		return
 	}
