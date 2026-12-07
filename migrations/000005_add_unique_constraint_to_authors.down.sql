@@ -1,0 +1,2 @@
+ALTER TABLE authors
+DROP CONSTRAINT authors_name_unique;

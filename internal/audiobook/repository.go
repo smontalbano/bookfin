@@ -3,17 +3,19 @@ package audiobook
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Audiobook struct {
-	ID          int64    `json:"id"`
-	Title       string   `json:"title"`
-	Description string   `json:"description"`
-	CoverImage  *string  `json:"cover_image"`
-	Authors     []string `json:"authors"`
+	ID          int64     `json:"id"`
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	CoverImage  *string   `json:"cover_image"`
+	Authors     []string  `json:"authors"`
+	PublishedAt time.Time `json:"published_at"`
 }
 
 type Repository struct {
@@ -109,4 +111,73 @@ func (r *Repository) GetAll(ctx context.Context) ([]Audiobook, error) {
 	}
 
 	return audiobooks, nil
+}
+
+func (r *Repository) Create(ctx context.Context, audiobook *Audiobook) error {
+
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	query := `
+		INSERT INTO audiobooks (title, descr, cover_image, published_at)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id;`
+
+	err = tx.QueryRow(
+		ctx,
+		query,
+		audiobook.Title,
+		audiobook.Description,
+		audiobook.CoverImage,
+		audiobook.PublishedAt,
+	).Scan(&audiobook.ID)
+
+	if err != nil {
+		return err
+	}
+
+	for _, authorName := range audiobook.Authors {
+		var authorID int64
+
+		err := tx.QueryRow(
+			ctx,
+			`INSERT INTO authors (name)
+			 VALUES ($1)
+			 ON CONFLICT (name) DO NOTHING
+			 RETURNING id;`,
+			authorName,
+		).Scan(&authorID)
+
+		if err != nil {
+			if !errors.Is(err, pgx.ErrNoRows) {
+				return err
+			}
+
+			err = tx.QueryRow(
+				ctx,
+				`SELECT id FROM authors WHERE name = $1`,
+				authorName,
+			).Scan(&authorID)
+
+			if err != nil {
+				return err
+			}
+		}
+
+		_, err = tx.Exec(
+			ctx,
+			`INSERT INTO audiobook_authors (audiobook_id, author_id)
+			 VALUES ($1, $2)`,
+			audiobook.ID,
+			authorID,
+		)
+		if err != nil {
+			return err
+		}
+	}
+
+	return tx.Commit(ctx)
 }
