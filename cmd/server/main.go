@@ -30,5 +30,20 @@ func main() {
 
 	audiobookRepo := audiobook.NewRepository(pool)
 
+	book, err := audiobookRepo.GetByID(ctx, 1)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	log.Println("Successfully connected to PostgresSQL!")
+
+	log.Printf("Audiobook: %+v\n", book)
+
+	books, err := audiobookRepo.GetAll(ctx)
+
+	for _, book := range books {
+		log.Printf("Audiobook: %+v\n", book)
+	}
+
 }
