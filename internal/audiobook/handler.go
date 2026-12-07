@@ -3,6 +3,7 @@ package audiobook
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -59,6 +60,50 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	if err := json.NewEncoder(w).Encode(audiobook); err != nil {
 		http.Error(w, "Unable to encode audiobook", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+	var audiobook Audiobook
+
+	err := json.NewDecoder(r.Body).Decode(&audiobook)
+	if err != nil {
+		http.Error(w, "Invalid JSON request", http.StatusBadRequest)
+		return
+	}
+
+	if audiobook.Title == "" {
+		http.Error(w, "Title is required", http.StatusBadRequest)
+		return
+	}
+
+	if audiobook.Description == "" {
+		http.Error(w, "Description is required", http.StatusBadRequest)
+		return
+	}
+
+	if audiobook.PublishedAt.IsZero() {
+		http.Error(w, "Published date is required", http.StatusBadRequest)
+		return
+	}
+
+	if len(audiobook.Authors) == 0 {
+		http.Error(w, "At least one author is required", http.StatusBadRequest)
+		return
+	}
+
+	err = h.repo.Create(r.Context(), &audiobook)
+	if err != nil {
+		http.Error(w, "Unable to create audiobook", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+
+	if err := json.NewEncoder(w).Encode(audiobook); err != nil {
+		log.Println("Unable to encode audiobook:", err)
 		return
 	}
 }
