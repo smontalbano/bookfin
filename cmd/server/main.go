@@ -37,6 +37,7 @@ func main() {
 	r := chi.NewRouter()
 
 	r.Get("/api/audiobooks", audiobookHandler.GetAll)
+	r.Get("/api/audiobooks/{id}", audiobookHandler.GetByID)
 
 	srv := &http.Server{
 		Addr:         ":8080",
