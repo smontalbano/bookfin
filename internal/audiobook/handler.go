@@ -1,6 +1,7 @@
 package audiobook
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log"
@@ -11,11 +12,18 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+type RepositoryInterface interface {
+	GetAll(ctx context.Context) ([]Audiobook, error)
+	GetByID(ctx context.Context, id int64) (Audiobook, error)
+	Create(ctx context.Context, audiobook *Audiobook) error
+	Update(ctx context.Context, id int64, audiobook *Audiobook) error
+	Delete(ctx context.Context, id int64) error
+}
 type Handler struct {
-	repo *Repository
+	repo RepositoryInterface
 }
 
-func NewHandler(repo *Repository) *Handler {
+func NewHandler(repo RepositoryInterface) *Handler {
 	return &Handler{
 		repo: repo,
 	}
