@@ -267,3 +267,19 @@ func (r *Repository) Update(ctx context.Context, id int64, audiobook *Audiobook)
 
 	return tx.Commit(ctx)
 }
+
+func (r *Repository) Delete(ctx context.Context, id int64) error {
+
+	query := `DELETE FROM audiobooks WHERE id = $1`
+
+	result, err := r.db.Exec(ctx, query, id)
+	if err != nil {
+		return err
+	}
+
+	if result.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+
+	return nil
+}

@@ -163,3 +163,26 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 }
+
+func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
+	idParam := chi.URLParam(r, "id")
+
+	id, err := strconv.ParseInt(idParam, 10, 64)
+	if err != nil || id <= 0 {
+		http.Error(w, "Invalid audiobook ID", http.StatusBadRequest)
+		return
+	}
+
+	err = h.repo.Delete(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			http.Error(w, "Audiobook not found", http.StatusNotFound)
+			return
+		}
+		log.Println("Unable to delete audiobook:", err)
+		http.Error(w, "Unable to delete audiobook", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
