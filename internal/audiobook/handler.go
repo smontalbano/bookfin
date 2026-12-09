@@ -14,7 +14,7 @@ import (
 
 type RepositoryInterface interface {
 	GetAll(ctx context.Context) ([]Audiobook, error)
-	GetByID(ctx context.Context, id int64) (Audiobook, error)
+	GetByID(ctx context.Context, id int64) (*Audiobook, error)
 	Create(ctx context.Context, audiobook *Audiobook) error
 	Update(ctx context.Context, id int64, audiobook *Audiobook) error
 	Delete(ctx context.Context, id int64) error
