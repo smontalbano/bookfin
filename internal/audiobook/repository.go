@@ -53,9 +53,6 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (*Audiobook, error) 
 	)
 
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, err
-		}
 		return nil, err
 	}
 
