@@ -54,6 +54,7 @@ func main() {
 		r.Post("/", libraryHandler.Create)
 		r.Put("/{id}", libraryHandler.Update)
 		r.Delete("/{id}", libraryHandler.Delete)
+		r.Get("/{id}/scan", libraryHandler.Scan)
 	})
 
 	srv := &http.Server{
