@@ -8,3 +8,12 @@ type Library struct {
 	Path      string    `json:"path"`
 	CreatedAt time.Time `json:"created_at"`
 }
+
+type AudioMetadata struct {
+	Path     string        `json:"path"`
+	Title    string        `json:"title"`
+	Artist   string        `json:"artist"`
+	Album    string        `json:"album"`
+	Narrator string        `json:"narrator"`
+	Duration time.Duration `json:"duration"`
+}
