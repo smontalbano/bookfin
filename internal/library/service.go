@@ -81,3 +81,16 @@ func (s *Service) Delete(ctx context.Context, id int64) error {
 
 	return s.repo.Delete(ctx, id)
 }
+
+func (s *Service) Scan(ctx context.Context, id int64) ([]AudioFile, error) {
+	if id <= 0 {
+		return nil, errors.New("Invalid library ID")
+	}
+
+	library, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	return ScanDirectory(library.Path)
+}
