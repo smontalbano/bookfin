@@ -10,10 +10,14 @@ type Library struct {
 }
 
 type AudioMetadata struct {
-	Path     string        `json:"path"`
-	Title    string        `json:"title"`
-	Artist   string        `json:"artist"`
-	Album    string        `json:"album"`
-	Narrator string        `json:"narrator"`
-	Duration time.Duration `json:"duration"`
+	Path             string        `json:"path"`
+	Title            string        `json:"title"`
+	Artist           string        `json:"artist"`
+	Album            string        `json:"album"`
+	Narrator         string        `json:"narrator"`
+	Duration         time.Duration `json:"duration"`
+	CoverImage       []byte        `json:"-"`
+	CoverImageFormat string        `json:"cover_image_format"`
+	CoverImageWidth  int           `json:"cover_image_width"`
+	CoverImageHeight int           `json:"cover_image_height"`
 }
