@@ -1,6 +1,7 @@
 package library
 
 import (
+	"os"
 	"testing"
 )
 
@@ -11,11 +12,11 @@ func TestExtractMetadataManual(t *testing.T) {
 	}{
 		{
 			name: "Audiobook with metadata and artwork",
-			path: "~/bookfin-test/audiobooks/Dinniman/input.m4b",
+			path: os.Getenv("AUDIOBOOK_WITH_ARTWORK"),
 		},
 		{
 			name: "Audiobook without metadata or artwork",
-			path: "~/bookfin-test/audiobooks/Dinniman/output.m4b",
+			path: os.Getenv("AUDIOBOOK_WITHOUT_ARTWORK"),
 		},
 	}
 
@@ -28,6 +29,16 @@ func TestExtractMetadataManual(t *testing.T) {
 
 			if metadata.Duration <= 0 {
 				t.Error("expected audiobook duration to be greater than zero")
+			}
+
+			if len(metadata.CoverImage) > 0 {
+				if metadata.CoverImageFormat == "" {
+					t.Error("expected cover image format")
+				}
+
+				if metadata.CoverImageWidth <= 0 || metadata.CoverImageHeight <= 0 {
+					t.Error("expected valid cover image dimensions")
+				}
 			}
 
 			t.Logf("Title: %s", metadata.Title)
