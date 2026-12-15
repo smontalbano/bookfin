@@ -10,6 +10,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/smontalbano/bookfin/internal/audiobook"
 	"github.com/smontalbano/bookfin/internal/database"
+	"github.com/smontalbano/bookfin/internal/library"
 )
 
 func main() {
@@ -33,14 +34,27 @@ func main() {
 	audiobookRepo := audiobook.NewRepository(pool)
 
 	audiobookHandler := audiobook.NewHandler(audiobookRepo)
+	libraryRepo := library.NewRepository(pool)
+	libraryService := library.NewService(libraryRepo)
+	libraryHandler := library.NewHandler(libraryService)
 
 	r := chi.NewRouter()
 
-	r.Get("/api/audiobooks", audiobookHandler.GetAll)
-	r.Get("/api/audiobooks/{id}", audiobookHandler.GetByID)
-	r.Post("/api/audiobooks", audiobookHandler.Create)
-	r.Put("/api/audiobooks/{id}", audiobookHandler.Update)
-	r.Delete("/api/audiobooks/{id}", audiobookHandler.Delete)
+	r.Route("/api/audiobook", func(r chi.Router) {
+		r.Get("/", audiobookHandler.GetAll)
+		r.Get("/{id}", audiobookHandler.GetByID)
+		r.Post("/", audiobookHandler.Create)
+		r.Put("/{id}", audiobookHandler.Update)
+		r.Delete("/{id}", audiobookHandler.Delete)
+	})
+
+	r.Route("/api/libraries", func(r chi.Router) {
+		r.Get("/", libraryHandler.GetAll)
+		r.Get("/{id}", libraryHandler.GetByID)
+		r.Post("/", libraryHandler.Create)
+		r.Put("/{id}", libraryHandler.Update)
+		r.Delete("/{id}", libraryHandler.Delete)
+	})
 
 	srv := &http.Server{
 		Addr:         ":8080",
