@@ -1,15 +1,17 @@
 package library
 
 import (
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
 )
 
 type AudioFile struct {
-	Path string `json:"path"`
-	Name string `json:"name"`
-	Size int64  `json:"size"`
+	Path     string         `json:"path"`
+	Name     string         `json:"name"`
+	Size     int64          `json:"size"`
+	Metadata *AudioMetadata `json:"metadata,omitempty"`
 }
 
 func ScanDirectory(root string) ([]AudioFile, error) {
@@ -36,10 +38,17 @@ func ScanDirectory(root string) ([]AudioFile, error) {
 			return err
 		}
 
+		metadata, err := ExtractMetadata(path)
+		if err != nil {
+			log.Printf("Unable to extract metadata from %s: %v", path, err)
+			metadata = nil
+		}
+
 		files = append(files, AudioFile{
-			Path: path,
-			Name: entry.Name(),
-			Size: info.Size(),
+			Path:     path,
+			Name:     entry.Name(),
+			Size:     info.Size(),
+			Metadata: metadata,
 		})
 
 		return nil
