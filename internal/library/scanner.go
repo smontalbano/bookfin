@@ -7,9 +7,9 @@ import (
 )
 
 type AudioFile struct {
-	Path string
-	Name string
-	Size int64
+	Path string `json:"path"`
+	Name string `json:"name"`
+	Size int64  `json:"size"`
 }
 
 func ScanDirectory(root string) ([]AudioFile, error) {
