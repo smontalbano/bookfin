@@ -2,6 +2,7 @@ package library
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -123,10 +124,60 @@ func (r *Repository) Delete(ctx context.Context, id int64) error {
 	return err
 }
 
+func (r *Repository) UpsertAudiobooks(ctx context.Context, libraryID int64, audiobooks []LibraryAudiobook) error {
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+
+	for _, audiobook := range audiobooks {
+		query := `
+			INSERT INTO library_audiobooks (
+				library_id,
+				path,
+				title,
+				artist,
+				album,
+				narrator,
+				duration,
+				file_size
+			)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+			ON CONFLICT (library_id, path)
+			DO UPDATE SET
+				title = EXCLUDED.title,
+				artist = EXCLUDED.artist,
+				album = EXCLUDED.album,
+				narrator = EXCLUDED.narrator,
+				duration = EXCLUDED.duration,
+				file_size = EXCLUDED.file_size,
+				updated_at = NOW()
+		`
+
+		_, err := tx.Exec(ctx, query,
+			libraryID,
+			audiobook.Path,
+			audiobook.Title,
+			audiobook.Artist,
+			audiobook.Album,
+			audiobook.Narrator,
+			audiobook.Duration,
+			audiobook.FileSize,
+		)
+		if err != nil {
+			return fmt.Errorf("unable to upsert audiobook %s: %w", audiobook.Path, err)
+		}
+	}
+
+	return tx.Commit(ctx)
+}
+
 type RepositoryInterface interface {
 	Create(ctx context.Context, library *Library) error
 	GetByID(ctx context.Context, id int64) (*Library, error)
 	GetAll(ctx context.Context) ([]Library, error)
 	Update(ctx context.Context, library *Library) error
 	Delete(ctx context.Context, id int64) error
+	UpsertAudiobooks(ctx context.Context, libraryID int64, audiobooks []LibraryAudiobook) error
 }

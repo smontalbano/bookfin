@@ -3,6 +3,7 @@ package library
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 )
 
@@ -92,5 +93,47 @@ func (s *Service) Scan(ctx context.Context, id int64) ([]AudioFile, error) {
 		return nil, err
 	}
 
-	return ScanDirectory(library.Path)
+	files, err := ScanDirectory(library.Path)
+	if err != nil {
+		return nil, err
+	}
+
+	audiobooks := make([]LibraryAudiobook, 0, len(files))
+
+	for _, file := range files {
+		audiobook := LibraryAudiobook{
+			LibraryID: id,
+			Path:      file.Path,
+			FileSize:  file.Size,
+		}
+
+		if file.Metadata != nil {
+			audiobook.Title = stringPointer(file.Metadata.Title)
+			audiobook.Artist = stringPointer(file.Metadata.Artist)
+			audiobook.Album = stringPointer(file.Metadata.Album)
+			audiobook.Narrator = stringPointer(file.Metadata.Narrator)
+
+			duration := int64(file.Metadata.Duration)
+			if duration > 0 {
+				audiobook.Duration = &duration
+			}
+		}
+
+		audiobooks = append(audiobooks, audiobook)
+	}
+
+	err = s.repo.UpsertAudiobooks(ctx, id, audiobooks)
+	if err != nil {
+		return nil, fmt.Errorf("unable to save scanned audiobooks: %w", err)
+	}
+
+	return files, nil
+}
+
+func stringPointer(value string) *string {
+	if value != "" {
+		return nil
+	}
+
+	return &value
 }
